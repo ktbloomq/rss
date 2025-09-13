@@ -4,6 +4,7 @@
 #include "post.h"
 #include <QFrame>
 #include <QProcess>
+#include <mpv/client.h>
 
 namespace Ui {
 class ArticleWidget;
@@ -22,6 +23,8 @@ private:
     Post* post;
     QProcess mediaProcess;
     void openMedia();
+    QWidget *mpv_container;
+    mpv_handle *mpv;
 };
 
 #endif // ARTICLEWIDGET_H

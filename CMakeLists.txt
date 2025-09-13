@@ -4,11 +4,14 @@ project(rss VERSION 1.0 LANGUAGES C CXX)
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_AUTOUIC ON)
 
-find_package(QT NAMES Qt6 REQUIRED COMPONENTS Core)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Gui Network)
-find_package(Qt${QT_VERSION_MAJOR} OPTIONAL_COMPONENTS Widgets)
+# Find Qt6 components
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Network OpenGLWidgets)
 
 qt_standard_project_setup()
+
+# Find libmpv
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(MPV REQUIRED mpv)
 
 qt_add_executable(rss WIN32 MACOSX_BUNDLE
     articlewidget.cpp articlewidget.h articlewidget.ui
@@ -17,18 +20,18 @@ qt_add_executable(rss WIN32 MACOSX_BUNDLE
     post.cpp post.h
     postwidget.cpp postwidget.h postwidget.ui
 )
+
+target_include_directories(rss PRIVATE ${MPV_INCLUDE_DIRS})
 target_link_libraries(rss PRIVATE
-    Qt::Core
-    Qt::Gui
-    Qt::Network
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Network
+    Qt6::Widgets
+    Qt6::OpenGLWidgets
+    ${MPV_LIBRARIES}
 )
 
-if((QT_VERSION_MAJOR GREATER 4))
-    target_link_libraries(rss PRIVATE
-        Qt::Widgets
-    )
-endif()
-
+# Installation
 install(TARGETS rss
     BUNDLE DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
